@@ -1,0 +1,744 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f5b8d5">
+<title>Mi luciérnaga 💗</title>
+<style>
+*{box-sizing:border-box}
+html,body{
+ margin:0;padding:0;width:100%;height:100%;
+ overflow:hidden;background:#170f29;color:white;
+ font-family:Georgia,serif;
+ touch-action:manipulation;
+}
+#gameArea{
+ position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
+}
+#game{
+ display:block;width:100%;height:auto;
+ max-height:100%;max-width:900px;
+ background:#f5b9d8;
+}
+.screen{
+ position:absolute;inset:0;z-index:10;
+ display:flex;align-items:center;justify-content:center;
+ padding:12px;background:rgba(25,12,36,.88);
+}
+.hidden{display:none!important}
+.panel{
+ width:100%;max-width:600px;max-height:92%;
+ overflow:auto;text-align:center;
+ padding:22px 17px;
+ border:2px solid #ffc4df;border-radius:23px;
+ background:linear-gradient(145deg,#593553,#251b39);
+ box-shadow:0 0 30px #ef9bc966;
+}
+h1{color:#ffd1e6;font-size:29px}
+h2{color:#ffb9dc}
+p{font-size:16px;line-height:1.5}
+.small{font-size:13px;color:#e7cce0}
+button{
+ border:2px solid #ffc1dc;border-radius:14px;
+ padding:13px 18px;margin:6px;
+ color:white;background:#b34e85;
+ font-size:15px;font-weight:bold;
+ cursor:pointer;touch-action:manipulation;
+}
+button:active{background:#e17eb0}
+#hud{
+ position:absolute;z-index:4;top:7px;left:7px;right:7px;
+ display:flex;justify-content:space-between;
+ gap:5px;pointer-events:none;
+}
+.hudbox{
+ background:#39243fdd;border:1px solid #ffc3dd;
+ border-radius:9px;padding:7px;font-size:12px;
+}
+#controls{
+ position:absolute;z-index:5;bottom:9px;left:0;right:0;
+ display:flex;justify-content:space-between;
+ padding:0 12px;pointer-events:none;
+}
+.control{
+ pointer-events:auto;width:65px;height:60px;
+ padding:0;font-size:25px;
+ background:#693c69dd;touch-action:none;
+ user-select:none;-webkit-user-select:none;
+}
+#dialogPanel .panel{background:#fff0f7;color:#603d57}
+#dialogPanel h1{color:#b94f83}
+#dialogText{font-size:18px;min-height:65px}
+#letterPanel .panel{
+ background:#f6e5cd;color:#533b38;text-align:left;
+ border-color:#dba8a5;
+}
+#letterPanel h1,#letterPanel .subtitle{
+ text-align:center;color:#a35c70;
+}
+#letterText{
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ background:#fff3df;border:5px double #d5a47f;
+ padding:13px;line-height:1.7;font-size:15px;
+}
+#proposal h2{font-size:23px}
+</style>
+</head>
+<body>
+
+<div id="gameArea">
+ <canvas id="game" width="800" height="450"></canvas>
+</div>
+
+<div id="hud" class="hidden">
+ <span class="hudbox" id="levelLabel">Mundo 1</span>
+ <span class="hudbox" id="coinLabel">✦ 0</span>
+ <span class="hudbox" id="lifeLabel">♥ ♥ ♥</span>
+</div>
+
+<div id="controls" class="hidden">
+ <div>
+  <button class="control" id="left">◀</button>
+  <button class="control" id="right">▶</button>
+ </div>
+ <button class="control" id="jump">⬆</button>
+</div>
+
+<!-- INTRODUCCIÓN -->
+<div class="screen" id="intro">
+ <div class="panel">
+  <h1>🌸 Mi luciérnaga 🌸</h1>
+  <p>Una pequeña aventura creada por José para Luz.</p>
+  <p>Un mundo lleno de flores, estrellas, recuerdos y una pequeña amiga que te acompañará durante el camino.</p>
+  <p>Recorre cinco mundos, supera obstáculos y descubre una sorpresa especial.</p>
+  <p class="small">Controles: ◀ ▶ para caminar y ⬆ para saltar.</p>
+  <button id="start">COMENZAR AVENTURA 💗</button>
+ </div>
+</div>
+
+<!-- DIÁLOGOS -->
+<div class="screen hidden" id="dialogPanel">
+ <div class="panel">
+  <h1>🎀 Hello Kitty</h1>
+  <p id="dialogText"></p>
+  <button id="dialogNext">CONTINUAR ✨</button>
+ </div>
+</div>
+
+<!-- CARTA -->
+<div class="screen hidden" id="letterPanel">
+ <div class="panel">
+  <h1>💌 Una carta para mi luz</h1>
+  <p class="subtitle">De José, para Luz.</p>
+  <div id="letterText"></div>
+  <p class="subtitle">✨ Cada luciérnaga guarda un pequeño recuerdo. ✨</p>
+  <div style="text-align:center">
+   <button id="toProposal">CONTINUAR</button>
+  </div>
+ </div>
+</div>
+
+<!-- PROPUESTA -->
+<div class="screen hidden" id="proposal">
+ <div class="panel">
+  <h1>🌷 Mi luz... 💛</h1>
+  <p>Después de esta pequeña aventura, hay algo que quiero preguntarte:</p>
+  <h2>LUZ, ¿QUIERES SER MI NOVIA?</h2>
+  <p>La respuesta es tuya. Quiero que puedas elegirla con tranquilidad.</p>
+  <button id="yes">SÍ, QUIERO 💗</button>
+  <button id="think">QUIERO PENSARLO</button>
+ </div>
+</div>
+
+<!-- FINAL -->
+<div class="screen hidden" id="ending">
+ <div class="panel">
+  <h1>✨ Mi luciérnaga ✨</h1>
+  <p id="endingText"></p>
+  <p>Con cariño, José. 💗</p>
+  <button id="restart">VOLVER A VIVIR LA AVENTURA</button>
+ </div>
+</div>
+
+<script type="text/javascript">
+(function(){
+
+var canvas=document.getElementById("game");
+var ctx=canvas.getContext("2d");
+var W=800,H=450;
+
+var levels=[
+ {
+  name:"Bosque de los comienzos",
+  length:1700,
+  color:"#f4b7d2",
+  coins:[160,360,560,800,1050,1330,1530],
+  hazards:[430,700,1000,1290],
+  platforms:[{x:320,y:320,w:100},{x:610,y:300,w:100},{x:900,y:320,w:110}],
+  dialogue:[
+   "¡Holaaa! 🎀 Soy Hello Kitty. ¡Bienvenida a este pequeño mundo! Aquí comienza una aventura muy especial."
+  ]
+ },
+ {
+  name:"Valle de estrellas",
+  length:1800,
+  color:"#a9a5ed",
+  coins:[150,370,580,820,1050,1320,1570],
+  hazards:[390,650,930,1190,1450],
+  platforms:[{x:280,y:315,w:110},{x:560,y:290,w:110},{x:850,y:315,w:110},{x:1150,y:290,w:120}],
+  dialogue:[
+   "¡Mira todas esas estrellas! ✨ Dicen que cada una representa un deseo. ¿Cuál será el deseo de Luz?"
+  ]
+ },
+ {
+  name:"Montañas de sueños",
+  length:1900,
+  color:"#b4c8ec",
+  coins:[180,400,650,900,1160,1400,1640],
+  hazards:[480,760,1080,1380,1600],
+  platforms:[{x:330,y:310,w:110},{x:650,y:280,w:110},{x:960,y:315,w:120},{x:1280,y:280,w:110}],
+  dialogue:[
+   "¡Lo estás haciendo genial! 💗 A veces los caminos son difíciles, pero cada paso nos acerca a algo bonito."
+  ]
+ },
+ {
+  name:"Lago de los recuerdos",
+  length:2000,
+  color:"#93c9d4",
+  coins:[160,390,630,870,1120,1390,1650,1810],
+  hazards:[430,740,1030,1350,1630],
+  platforms:[{x:300,y:310,w:120},{x:600,y:285,w:110},{x:920,y:310,w:120},{x:1230,y:285,w:120},{x:1510,y:310,w:100}],
+  dialogue:[
+   "Este lago guarda pequeños recuerdos. 🌸 No importa la distancia, las cosas bonitas también pueden sentirse desde lejos."
+  ]
+ },
+ {
+  name:"El jardín de Luz",
+  length:1650,
+  color:"#e9a9cf",
+  coins:[180,420,650,900,1150,1400],
+  hazards:[500,800,1110],
+  platforms:[{x:330,y:310,w:110},{x:650,y:285,w:110},{x:960,y:310,w:120}],
+  dialogue:[
+   "¡Llegamos! 🎀 Este jardín fue creado especialmente para ti. Hay una última sorpresa esperándote al final. ¡Vamos!"
+  ]
+ }
+];
+
+var letterText="mi luz, recuerdo cómo si hubiera sido ayer qué empezamos a darnos cuenta de lo qué sentíamos entre nosotros, de qué no era una simple amistad de la cuál me enteré un poco tarde de ése sentimiento, te dije qué era mejor conocernos primero, pero una vez un jefe me dijo, yo con sólo analizarlo una semana puedo ver si va mejorar o se queda estancado, en nuestro caso eh visto qué, a diferencia del principio, ya desconfías un poco menos de mí, te abres un poco más, aún falta, pero no es tú culpa, simplemente probablemente hay miedos en ti qué deseo comprender y amarlos junto a mi ser, creo qué llevamos cómo poco más de 15 días desde qué empezé a ser yo mismo contigo y demostrarte qué no todos los hombres qué vas a tener van a fallarte, de qué puedes ser suficiente y amada por un sólo hombre sin qué te conviertas en lo qué más odias, contigo me di cuenta de qué aún tengo mucho qué aprender pero qué no quiero leer otro libro si no terminar el qué empezé y atesorarlo para siempre, te amo de verdad mi luz, la distancia no hace qué deje de amarte o tenga inseguridades sobre tí, por qué conocí la calidad de mujer qué eres, aunque no te diste cuenta estuve analizandote un buen tiempo, creía cosas qué no son, y te ayudo a qué no cometas errores qué ya cometí o qué pasan por mi mente sin ánimo de dudar de tú capacidad para ser leal a una persona, no siento qué seas una mujer más, qué sólo miente engaña engatusa y se va, puedo ver qué eres más qué éso y si aún no lo has descubierto permíteme descubrirlo a tú lado, hace poco vi un tik tok sobre un tema de videojuegos, y cómo no puedo enviarte nada, elegí una sorpresa virtual pero creativa, y una propuesta qué ningún otro hizo ni hará jamás por qué no se tomarán el tiempo qué hago yo para hacerte un poco más feliz en tú vida, mi vida no a sido fácil, pero tampoco a sido tan difícil cómo la de otras personas, tal vez por éso evito quejarme demasiado sabiendo qué ellos sufrieron mucho más, mi capacidad para expresarme mediante palabras la adquirí después de ser constantemente humillado por ser callado hablar poco y dejarme de todo mundo, soy la demostración de qué se puede hacer cambios radicales, diría qué la vida me obligó, pero para qué me obligara también tengo qué actuar yo, creo qué ya sabes la mayoría sobre mí, tengo problemas de ira, obsesión por el dinero, ansiedad, sobre pensamiento, tampoco estoy bien de la cabeza, tengo muchos problemas familiares, era introvertido pero ahora soy entre extrovertido y introvertido es cómo una mezcla perfecta necesaria para no hablar o actuar más de la cuenta de lo qué debería ser prudente, aveces puedo ser inmaduro pero no creo serlo, si no maduro la vida me va quedar grande, pero tampoco puedo ser siempre amargado y joder todo el ambiente a mi alrededor, siempre te advierto sobre mis cuestiones, tendrás qué pasar por muchas dificultades si quieres estár conmigo, y ninguna será fácil, siempre tendrás qué dar lo mejor de tí y probablemente hasta buscar una madurez más allá de tú edad, la verdad no recomiendo qué sigas ése camino, por qué tomar una puerta difícil cuándo hay una fácil, pero es tú vida, vos decides si te gusta sufrir, ahora mismo, puedes elegir irte, y también sabes qué en unos meses va ser cómo si no hubiera pasado nada, seré un recuerdo pasajero y experiencias a futuro, pero si eliges quedarte, trataré siempre de dar lo mejor de mí y entenderte todo lo qué pueda bloqueando la mayoría de mis pensamientos y demostrandote todos los días sin importar las circunstancias qué te seguiré amando, todo será tú decisión, te dejo la responsabilidad de lo qué harás con tú vida por qué soy irresponsable jajajaja, att: José tú patrón de patrones";
+
+document.getElementById("letterText").textContent=letterText;
+
+var level=0,score=0,camera=0,playing=false;
+var frame=0,lives=3,invulnerable=0;
+var coins=[];
+var talked=[];
+var dialogIndex=0;
+
+var player={
+ x:45,y:340,w:27,h:38,vy:0,ground:true
+};
+
+var held={left:false,right:false,jump:false};
+
+function el(id){
+ return document.getElementById(id);
+}
+
+function show(id){
+ var screens=["intro","dialogPanel","letterPanel","proposal","ending"];
+ for(var i=0;i<screens.length;i++){
+  el(screens[i]).className="screen hidden";
+ }
+ el(id).className="screen";
+}
+
+function gameVisible(on){
+ el("hud").className=on?"":"hidden";
+ el("controls").className=on?"":"hidden";
+}
+
+function resetLevel(n){
+ level=n;
+ camera=0;
+ player.x=45;
+ player.y=340;
+ player.vy=0;
+ player.ground=true;
+ talked[n]=false;
+ invulnerable=0;
+ coins=[];
+
+ for(var i=0;i<levels[n].coins.length;i++){
+  coins.push({
+   x:levels[n].coins[i],
+   y:290-(i%2)*45,
+   got:false
+  });
+ }
+
+ el("levelLabel").textContent=
+ "Mundo "+(n+1)+" · "+levels[n].name;
+}
+
+function startGame(){
+ score=0;
+ lives=3;
+ resetLevel(0);
+ playing=true;
+ gameVisible(true);
+ show("intro");
+ el("intro").className="screen hidden";
+ updateHUD();
+}
+
+el("start").onclick=startGame;
+
+el("toProposal").onclick=function(){
+ show("proposal");
+ gameVisible(false);
+};
+
+el("yes").onclick=function(){
+ el("endingText").textContent=
+ "¡Qué alegría! Espero que podamos construir algo bonito, con respeto, paciencia y mucha sinceridad. 💗";
+ show("ending");
+};
+
+el("think").onclick=function(){
+ el("endingText").textContent=
+ "Gracias por tomarte el tiempo de pensarlo. No tienes que apresurarte: tu decisión merece tranquilidad y respeto. 💛";
+ show("ending");
+};
+
+el("restart").onclick=function(){
+ playing=false;
+ gameVisible(false);
+ show("intro");
+ draw();
+};
+
+function updateHUD(){
+ el("coinLabel").textContent="✦ "+score;
+ el("lifeLabel").textContent=
+ "♥ ".repeat(lives)+"♡ ".repeat(3-lives);
+}
+
+function openDialog(text){
+ playing=false;
+ held.left=false;
+ held.right=false;
+ held.jump=false;
+ el("dialogText").textContent=text;
+ show("dialogPanel");
+}
+
+el("dialogNext").onclick=function(){
+ show("intro");
+ el("intro").className="screen hidden";
+ playing=true;
+};
+
+function press(id,key){
+ var b=el(id);
+
+ b.addEventListener("touchstart",function(e){
+  e.preventDefault();
+  held[key]=true;
+ },{passive:false});
+
+ b.addEventListener("touchend",function(e){
+  e.preventDefault();
+  held[key]=false;
+ },{passive:false});
+
+ b.addEventListener("touchcancel",function(){
+  held[key]=false;
+ });
+
+ b.addEventListener("mousedown",function(e){
+  e.preventDefault();
+  held[key]=true;
+ });
+
+ b.addEventListener("mouseup",function(){
+  held[key]=false;
+ });
+
+ b.addEventListener("mouseleave",function(){
+  held[key]=false;
+ });
+}
+
+press("left","left");
+press("right","right");
+press("jump","jump");
+
+document.addEventListener("keydown",function(e){
+ if(e.key==="ArrowLeft"||e.key==="a")held.left=true;
+ if(e.key==="ArrowRight"||e.key==="d")held.right=true;
+ if(e.key==="ArrowUp"||e.key===" "||e.key==="w")held.jump=true;
+});
+
+document.addEventListener("keyup",function(e){
+ if(e.key==="ArrowLeft"||e.key==="a")held.left=false;
+ if(e.key==="ArrowRight"||e.key==="d")held.right=false;
+ if(e.key==="ArrowUp"||e.key===" "||e.key==="w")held.jump=false;
+});
+
+/* FONDO */
+
+function background(){
+ var data=levels[level];
+ var grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,data.color);
+ grad.addColorStop(1,"#fce4ee");
+ ctx.fillStyle=grad;
+ ctx.fillRect(0,0,W,H);
+
+ /* estrellas */
+ for(var i=0;i<45;i++){
+  var sx=(i*127+frame*.15)%W;
+  var sy=(i*61)%260;
+  ctx.fillStyle="rgba(255,255,255,.8)";
+  ctx.beginPath();
+  ctx.arc(sx,sy,1.5+(i%3),0,Math.PI*2);
+  ctx.fill();
+ }
+
+ /* montañas */
+ ctx.fillStyle="rgba(132,104,157,.3)";
+ ctx.beginPath();
+ ctx.moveTo(0,300);
+ for(var x=0;x<=W;x+=40){
+  ctx.lineTo(x,230+Math.sin(x*.018+level)*45);
+ }
+ ctx.lineTo(W,H);
+ ctx.lineTo(0,H);
+ ctx.fill();
+
+ /* nubes */
+ for(i=0;i<6;i++){
+  var cx=(i*180+frame*.25)%950-50;
+  cloud(cx,85+(i%3)*40);
+ }
+
+ /* lirios del paisaje */
+ for(i=0;i<12;i++){
+  var fx=(i*97-camera*.35)%W;
+  if(fx<0)fx+=W;
+  flower(fx,365-(i%3)*10,0.7+(i%2)*.3);
+ }
+}
+
+function cloud(x,y){
+ ctx.fillStyle="rgba(255,255,255,.48)";
+ ctx.beginPath();
+ ctx.arc(x,y,19,0,Math.PI*2);
+ ctx.arc(x+22,y-9,23,0,Math.PI*2);
+ ctx.arc(x+45,y,18,0,Math.PI*2);
+ ctx.fill();
+}
+
+function flower(x,y,s){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(s,s);
+
+ ctx.fillStyle="#438c71";
+ ctx.fillRect(-2,0,4,30);
+
+ ctx.fillStyle="#70b98c";
+ ctx.beginPath();
+ ctx.ellipse(-9,17,10,4,-.4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ff8fbd";
+ for(var i=0;i<5;i++){
+  ctx.save();
+  ctx.rotate(i*Math.PI*2/5);
+  ctx.beginPath();
+  ctx.ellipse(0,-9,5,10,0,0,Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+ }
+ ctx.fillStyle="#ffe59a";
+ ctx.beginPath();
+ ctx.arc(0,0,5,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+/* SUELO Y PLATAFORMAS */
+
+function drawPlatforms(){
+ ctx.fillStyle="#79618d";
+ ctx.fillRect(-camera,390,levels[level].length,60);
+
+ ctx.fillStyle="#b8d79e";
+ ctx.fillRect(-camera,390,levels[level].length,8);
+
+ var ps=levels[level].platforms;
+
+ for(var i=0;i<ps.length;i++){
+  var p=ps[i];
+  ctx.fillStyle="#89648e";
+  ctx.fillRect(p.x-camera,p.y,p.w,14);
+  ctx.fillStyle="#c6a3d4";
+  ctx.fillRect(p.x-camera,p.y,p.w,5);
+
+  flower(p.x-camera+25,p.y,0.45);
+ }
+}
+
+/* OBSTÁCULOS */
+
+function drawHazards(){
+ var hs=levels[level].hazards;
+
+ for(var i=0;i<hs.length;i++){
+  var x=hs[i]-camera;
+
+  ctx.fillStyle="#a64c82";
+  ctx.beginPath();
+  ctx.moveTo(x,390);
+  ctx.lineTo(x+17,361);
+  ctx.lineTo(x+34,390);
+  ctx.fill();
+
+  ctx.fillStyle="#ffc0dc";
+  ctx.beginPath();
+  ctx.moveTo(x+11,380);
+  ctx.lineTo(x+17,368);
+  ctx.lineTo(x+23,380);
+  ctx.fill();
+ }
+}
+
+/* HELLO KITTY */
+
+function kitty(x,y){
+ ctx.save();
+ ctx.translate(x-camera,y);
+
+ /* cuerpo */
+ ctx.fillStyle="#fff";
+ ctx.beginPath();
+ ctx.ellipse(0,19,18,20,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* orejas */
+ ctx.beginPath();
+ ctx.moveTo(-16,4);
+ ctx.lineTo(-17,-17);
+ ctx.lineTo(-3,-8);
+ ctx.fill();
+
+ ctx.beginPath();
+ ctx.moveTo(16,4);
+ ctx.lineTo(17,-17);
+ ctx.lineTo(3,-8);
+ ctx.fill();
+
+ /* cabeza */
+ ctx.beginPath();
+ ctx.ellipse(0,0,24,19,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* ojos y nariz */
+ ctx.fillStyle="#292333";
+ ctx.beginPath();
+ ctx.ellipse(-9,0,2,3,0,0,Math.PI*2);
+ ctx.ellipse(9,0,2,3,0,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#f6bd54";
+ ctx.beginPath();
+ ctx.ellipse(0,5,3,2,0,0,Math.PI*2);
+ ctx.fill();
+
+ /* bigotes */
+ ctx.strokeStyle="#555";
+ ctx.lineWidth=1.2;
+ for(var i=0;i<3;i++){
+  ctx.beginPath();
+  ctx.moveTo(-14,5+i*3);
+  ctx.lineTo(-27,3+i*5);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(14,5+i*3);
+  ctx.lineTo(27,3+i*5);
+  ctx.stroke();
+ }
+
+ /* lazo rosa */
+ ctx.fillStyle="#fa72b0";
+ ctx.beginPath();
+ ctx.ellipse(-13,-16,8,5,-.4,0,Math.PI*2);
+ ctx.ellipse(-3,-16,8,5,.4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ffe29b";
+ ctx.beginPath();
+ ctx.arc(-8,-16,3,0,Math.PI*2);
+ ctx.fill();
+
+ /* vestido */
+ ctx.fillStyle="#f28cbd";
+ ctx.beginPath();
+ ctx.moveTo(-13,24);
+ ctx.lineTo(13,24);
+ ctx.lineTo(18,45);
+ ctx.lineTo(-18,45);
+ ctx.fill();
+
+ ctx.restore();
+}
+
+/* PERSONAJE */
+
+function drawPlayer(){
+ var x=player.x-camera;
+ var y=player.y;
+
+ if(invulnerable>0 && frame%6<3)return;
+
+ ctx.save();
+
+ /* luciérnaga */
+ ctx.fillStyle="rgba(255,226,135,.25)";
+ ctx.beginPath();
+ ctx.arc(x-10,y+15,17,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#ffe78a";
+ ctx.beginPath();
+ ctx.arc(x-10,y+15,6,0,Math.PI*2);
+ ctx.fill();
+
+ /* cabello */
+ ctx.fillStyle="#30253f";
+ ctx.fillRect(x+3,y,23,12);
+
+ /* cara */
+ ctx.fillStyle="#f1c8aa";
+ ctx.fillRect(x+6,y+9,17,17);
+
+ ctx.fillStyle="#282137";
+ ctx.fillRect(x+10,y+16,3,3);
+ ctx.fillRect(x+18,y+16,3,3);
+
+ /* ropa */
+ ctx.fillStyle="#f5d8eb";
+ ctx.fillRect(x+4,y+25,23,12);
+
+ ctx.fillStyle="#65517e";
+ ctx.fillRect(x+6,y+36,8,7);
+ ctx.fillRect(x+19,y+36,8,7);
+
+ ctx.restore();
+}
+
+/* MONEDAS */
+
+function drawCoins(){
+ for(var i=0;i<coins.length;i++){
+  if(coins[i].got)continue;
+
+  var c=coins[i];
+  ctx.fillStyle="#ffd86d";
+  ctx.beginPath();
+  ctx.arc(c.x-camera,c.y+Math.sin(frame*.09+i)*4,9,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle="#fff5c6";
+  ctx.fillRect(c.x-camera-2,c.y-5,3,10);
+ }
+}
+
+/* PUERTA */
+
+function drawDoor(){
+ var x=levels[level].length-65-camera;
+
+ ctx.fillStyle="#b56a9b";
+ ctx.fillRect(x,320,42,70);
+
+ ctx.fillStyle="#ffe0ef";
+ ctx.fillRect(x+7,328,28,62);
+
+ ctx.fillStyle="#e9a0c5";
+ ctx.beginPath();
+ ctx.arc(x+21,324,22,Math.PI,0);
+ ctx.fill();
+}
+
+/* ACTUALIZACIÓN */
+
+function update(){
+
+ if(!playing)return;
+
+ var data=levels[level];
+ var oldY=player.y;
+ var oldBottom=oldY+player.h;
+ var speed=4;
+
+ if(held.left)player.x-=speed;
+ if(held.right)player.x+=speed;
+
+ if(player.x<0)player.x=0;
+ if(player.x>data.length-player.w)
+  player.x=data.length-player.w;
+
+ if(held.jump&&player.ground){
+  player.vy=-12;
+  player.ground=false;
+ }
+
+ player.vy+=.55;
+ if(player.vy>12)player.vy=12;
+ player.y+=player.vy;
+
+ /* suelo */
+ player.ground=false;
+
+ if(player.y+player.h>=390){
+  player.y=390-player.h;
+  player.vy=0;
+  player.ground=true;
+ }
+
+ /* plataformas */
+ for(var i=0;i<data.platforms.length;i++){
+  var p=data.platforms[i];
+
+  if(player.x+player.w>p.x &&
+     player.x<p.x+p.w &&
+     oldBottom<=p.y+8 &&
+     player.y+player.h>=p.y &&
+     player.vy>=0){
+
+   player.y=p.y-player.h;
+   player.vy=0;
+   player.ground=true;
+  }
+ }
+
+ /* obstáculos */
+ for(i=0;i<data.hazards.length;i++){
+  var h=data.hazards[i];
+
+  if(player.x+player.w>h+3 &&
+     player.x<h+31 &&
+     player.y+player.h>365){
+
+   if(invulnerable<=0){
+    lives--;
+    invulnerable=65;
+    player.x=Math.max(35,player.x-100
